@@ -26,4 +26,9 @@ def generate_launch_description():
             arguments=['-d', rviz_config],
             output='screen',
         ),
+        Node(
+            package='joint_state_publisher_gui',
+            executable='joint_state_publisher_gui',
+            output='screen',
+        ),
     ])
