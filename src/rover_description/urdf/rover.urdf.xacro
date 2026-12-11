@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<robot name="rover">
+
+  <link name="base_link">
+    <visual>
+      <geometry>
+        <box size="0.40 0.25 0.10"/>
+      </geometry>
+    </visual>
+  </link>
+
+</robot>
