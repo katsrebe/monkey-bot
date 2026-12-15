@@ -53,6 +53,7 @@ This is the first Monkey Bot. The second one, a banana collector, is [monkey-bot
 - [x] Build the robot (URDF), see it in RViz
 - [x] Wheels, caster, collisions, inertia
 - [x] Drive it in Gazebo with WASD, banana maze
+- [x] Lidar: it sees the maze walls all around it
 
 ## Play
 
