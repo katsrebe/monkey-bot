@@ -21,6 +21,11 @@ A small robot monkey that lives in a Gazebo maze and wants one thing: the banana
 
 Drive it through the maze and get the banana.
 
+<p align="center">
+  <img src="docs/turntable.gif" width="320" alt="The robot, spinning">
+  <img src="docs/drive.gif" width="420" alt="Driving circles in Gazebo">
+</p>
+
 ```
                                                           .--.
                                                           |  |
