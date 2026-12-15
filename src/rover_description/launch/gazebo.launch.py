@@ -1,0 +1,72 @@
+from launch import LaunchDescription
+from launch.actions import ExecuteProcess, IncludeLaunchDescription, TimerAction
+from launch.substitutions import Command, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    pkg_share = FindPackageShare('rover_description')
+    xacro_file = PathJoinSubstitution([pkg_share, 'urdf', 'rover.urdf.xacro'])
+    bridge_config = PathJoinSubstitution([pkg_share, 'config', 'gz_bridge.yaml'])
+    rviz_config = PathJoinSubstitution([pkg_share, 'config', 'rover.rviz'])
+
+    robot_description = ParameterValue(
+        Command(['xacro ', xacro_file]), value_type=str)
+
+    # 1. Gazebo with an empty world. -r = start running (not paused)
+    gazebo = IncludeLaunchDescription(
+        PathJoinSubstitution(
+            [FindPackageShare('ros_gz_sim'), 'launch', 'gz_sim.launch.py']),
+        launch_arguments={'gz_args': '-r empty.sdf'}.items(),
+    )
+
+    # 2. Publishes /robot_description and the TF of every joint
+    robot_state_publisher = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': robot_description,
+                     'use_sim_time': True}],
+        output='screen',
+    )
+
+    # 3. Reads /robot_description and spawns the rover just above the ground
+    spawn = Node(
+        package='ros_gz_sim',
+        executable='create',
+        arguments=['-topic', 'robot_description', '-name', 'rover', '-z', '0.12'],
+        output='screen',
+    )
+
+    # 4. Connects Gazebo topics to ROS topics (see config/gz_bridge.yaml)
+    bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        parameters=[{'config_file': bridge_config, 'use_sim_time': True}],
+        output='screen',
+    )
+
+    # 5. RViz, following the robot in the odom frame
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=['-d', rviz_config, '-f', 'odom'],
+        parameters=[{'use_sim_time': True}],
+        output='screen',
+    )
+
+    # 6. Gazebo camera follows the rover, 1.5 m behind and 1 m up.
+    #    Waits 5 s so Gazebo's window is open and the rover exists.
+    gz_req = ['gz', 'service', '--timeout', '2000', '--reptype', 'gz.msgs.Boolean']
+    camera_follow = TimerAction(period=5.0, actions=[
+        ExecuteProcess(cmd=gz_req + ['-s', '/gui/follow/offset',
+                                     '--reqtype', 'gz.msgs.Vector3d',
+                                     '--req', 'x: -1.5, y: 0, z: 1.0']),
+        ExecuteProcess(cmd=gz_req + ['-s', '/gui/follow',
+                                     '--reqtype', 'gz.msgs.StringMsg',
+                                     '--req', 'data: "rover"']),
+    ])
+
+    return LaunchDescription(
+        [gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])

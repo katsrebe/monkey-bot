@@ -121,4 +121,6 @@
     <origin xyz="${caster_x} 0 ${caster_z}"/>
   </joint>
 
+  <xacro:include filename="rover.gazebo.xacro"/>
+
 </robot>
