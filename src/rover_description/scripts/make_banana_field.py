@@ -29,7 +29,7 @@ BARK = '0.33 0.22 0.13'
 ROCK = '0.5 0.46 0.4'
 BOXES = [
     ('crate_1', 2.5, 2.0, 0.3, 0.6, 0.6, 0.5, WOOD),
-    ('crate_2', -2.5, -3.0, -0.5, 0.5, 0.8, 0.4, DARK_WOOD),
+    ('crate_2', -0.6, -2.7, -0.5, 0.5, 0.8, 0.4, DARK_WOOD),
 ]
 CYLINDERS = [
     ('trunk_1', 3.0, -2.5, 0.25, 0.8, BARK),
@@ -214,7 +214,7 @@ def banana_zone():
         <visual name="pole"><pose>{-c} {-c} 0.45 0 0 0</pose>
           <geometry><cylinder><radius>0.015</radius><length>0.9</length></cylinder></geometry>
           {material('0.3 0.3 0.3')}</visual>
-        <visual name="flag"><pose>{-c + 0.16} {-c + 0.16} 0.78 0 0 0.785</pose>
+        <visual name="flag"><pose>{-c + 0.11} {-c - 0.11} 0.78 0 0 -0.785</pose>
           <geometry><box><size>0.3 0.006 0.2</size></box></geometry>
           {material('0.9 0.5 0.05')}</visual>
       </link>
@@ -253,6 +253,13 @@ def world(seed):
     <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+
+    <!-- Pale sky, soft fill light, no debug grid over the grass -->
+    <scene>
+      <ambient>0.55 0.55 0.5 1</ambient>
+      <background>0.82 0.88 0.9 1</background>
+      <grid>false</grid>
+    </scene>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
