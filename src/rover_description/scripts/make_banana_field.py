@@ -2,13 +2,17 @@
 """Write worlds/banana_field.sdf: Banana Bot V2's playground.
 
 An open 10 x 10 m field with a low fence, a few rocks, crates and tree trunks,
-5 bananas lying around, and a yellow "banana zone" where the robot drops them.
-The robot starts at the origin facing +x; the zone is just behind it.
+6 bananas lying flat at random spots, and a yellow "banana zone" in the
+back-left corner where the robot drops them. The robot starts at the origin
+facing +x, with clear space around it.
 
-Edit the lists below and run this again:
-    python3 scripts/make_banana_field.py
+Edit the lists below and run this again (--seed N shuffles the bananas):
+    python3 scripts/make_banana_field.py [--seed N]
 """
+import argparse
+import math
 import os
+import random
 
 FIELD = 10.0          # inside size of the fenced area (m), centred on the origin
 FENCE_H = 0.4         # fence height; the lidar (at ~0.18 m) sees it
@@ -36,20 +40,45 @@ SPHERES = [
     ('rock_2', 4.0, 0.8, 0.35, ROCK),
 ]
 
-# Bananas: (x, y, yaw). Real size (~20 cm), loose and light, so the robot can
-# pick them up later.
-BANANAS = [
-    (2.0, -1.0, 0.4),
-    (-3.5, -1.0, 1.2),
-    (1.0, -3.8, -0.7),
-    (4.0, 3.8, 2.0),
-    (-1.5, 3.5, 0.2),
-]
-BANANA_MASS = 0.12
+# Banana zone: a flat yellow square in the back-left corner of the field
+# (visual only, no collision, so the robot just drives onto it).
+ZONE_X, ZONE_Y, ZONE_SIZE = -3.9, -3.9, 1.6
 
-# Banana zone: a flat yellow square near the start (visual only, no collision,
-# so the robot just drives onto it).
-ZONE_X, ZONE_Y, ZONE_SIZE = -1.5, 0.0, 1.0
+# Bananas: real size (~20 cm), lying flat, loose and light, so the robot can
+# pick them up later. Their spots are random but repeatable: the same SEED
+# always gives the same field. New layout: python3 make_banana_field.py --seed 42
+N_BANANAS = 6
+SEED = 20            # picked because it spreads bananas over the whole field
+BANANA_MASS = 0.12
+SPAWN_CLEAR = 1.3     # keep this much free space around the robot's start
+BANANA_GAP = 1.2      # min distance between two bananas
+OBSTACLE_GAP = 0.6    # min free space between a banana and an obstacle's edge
+WALL_GAP = 0.6        # min distance from the fence
+
+
+def random_bananas(seed, n=N_BANANAS):
+    """Pick n (x, y, yaw) spots that keep the start, the zone and paths clear."""
+    rng = random.Random(seed)
+    obstacles = ([(b[1], b[2], math.hypot(b[4], b[5]) / 2) for b in BOXES]
+                 + [(c[1], c[2], c[3]) for c in CYLINDERS]
+                 + [(s[1], s[2], s[3]) for s in SPHERES])
+    lim = FIELD / 2 - WALL_GAP
+    zone_lim = ZONE_SIZE / 2 + 0.5
+    picked = []
+    for _ in range(10000):
+        x, y = rng.uniform(-lim, lim), rng.uniform(-lim, lim)
+        if math.hypot(x, y) < SPAWN_CLEAR:
+            continue
+        if abs(x - ZONE_X) < zone_lim and abs(y - ZONE_Y) < zone_lim:
+            continue
+        if any(math.hypot(x - ox, y - oy) < r + OBSTACLE_GAP for ox, oy, r in obstacles):
+            continue
+        if any(math.hypot(x - bx, y - by) < BANANA_GAP for bx, by, _ in picked):
+            continue
+        picked.append((round(x, 2), round(y, 2), round(rng.uniform(-math.pi, math.pi), 2)))
+        if len(picked) == n:
+            return picked
+    raise SystemExit(f'Could only fit {len(picked)} bananas; loosen the gaps.')
 
 
 def material(rgb):
@@ -182,27 +211,32 @@ def banana_zone():
           <geometry><box><size>{s} {s} 0.004</size></box></geometry>
           {material('1 0.88 0.3')}</visual>
 ''' + '\n'.join(rims) + f'''
-        <visual name="pole"><pose>{-c} {c} 0.25 0 0 0</pose>
-          <geometry><cylinder><radius>0.012</radius><length>0.5</length></cylinder></geometry>
+        <visual name="pole"><pose>{-c} {-c} 0.45 0 0 0</pose>
+          <geometry><cylinder><radius>0.015</radius><length>0.9</length></cylinder></geometry>
           {material('0.3 0.3 0.3')}</visual>
-        <visual name="flag"><pose>{-c + 0.09} {c} 0.44 0 0 0</pose>
-          <geometry><box><size>0.16 0.005 0.1</size></box></geometry>
-          {material('1 0.85 0.1')}</visual>
+        <visual name="flag"><pose>{-c + 0.16} {-c + 0.16} 0.78 0 0 0.785</pose>
+          <geometry><box><size>0.3 0.006 0.2</size></box></geometry>
+          {material('0.9 0.5 0.05')}</visual>
       </link>
     </model>'''
 
 
-def world():
+def world(seed):
+    bananas = random_bananas(seed)
     models = [fence(), banana_zone()]
     models += [box_model(*b) for b in BOXES]
     models += [cylinder_model(*c) for c in CYLINDERS]
     models += [sphere_model(*s) for s in SPHERES]
-    models += [banana(i + 1, *b) for i, b in enumerate(BANANAS)]
+    models += [banana(i + 1, *b) for i, b in enumerate(bananas)]
+    spots = '\n'.join(f'    banana_{i + 1}: x={x:5.2f}  y={y:5.2f}'
+                      for i, (x, y, _) in enumerate(bananas))
     return f'''<?xml version="1.0"?>
 <!--
   Banana field for Banana Bot (Monkey Bot V2). A fenced {FIELD:g} x {FIELD:g} m field,
-  centred on the origin where the robot starts (facing +x). {len(BANANAS)} loose bananas
-  lie around; the yellow banana zone at ({ZONE_X}, {ZONE_Y}) is where they go.
+  centred on the origin where the robot starts (facing +x). {len(bananas)} loose bananas
+  lie flat at random spots (seed {seed}); the yellow banana zone in the corner at
+  ({ZONE_X}, {ZONE_Y}) is where they go.
+{spots}
   Generated by scripts/make_banana_field.py; edit the field there, not here.
 -->
 <sdf version="1.9">
@@ -248,8 +282,12 @@ def world():
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    parser.add_argument('--seed', type=int, default=SEED,
+                        help=f'banana layout; same seed = same field (default {SEED})')
+    args = parser.parse_args()
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, '..', 'worlds', 'banana_field.sdf')
     with open(out, 'w') as f:
-        f.write(world())
-    print('wrote', os.path.normpath(out))
+        f.write(world(args.seed))
+    print('wrote', os.path.normpath(out), 'with seed', args.seed)
