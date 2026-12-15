@@ -20,6 +20,10 @@ def generate_launch_description():
     # Other worlds: ros2 launch rover_description maze.launch.py
     world_arg = DeclareLaunchArgument('world', default_value='empty.sdf')
 
+    # RViz's fixed frame. odom = follow the robot's own odometry (default);
+    # slam.launch.py sets it to map, so the growing map stays still.
+    frame_arg = DeclareLaunchArgument('rviz_fixed_frame', default_value='odom')
+
     # 1. Gazebo with the chosen world. -r = start running (not paused)
     gazebo = IncludeLaunchDescription(
         PathJoinSubstitution(
@@ -52,11 +56,11 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 5. RViz, following the robot in the odom frame
+    # 5. RViz, in the frame chosen by rviz_fixed_frame
     rviz = Node(
         package='rviz2',
         executable='rviz2',
-        arguments=['-d', rviz_config, '-f', 'odom'],
+        arguments=['-d', rviz_config, '-f', LaunchConfiguration('rviz_fixed_frame')],
         parameters=[{'use_sim_time': True}],
         output='screen',
     )
@@ -73,4 +77,4 @@ def generate_launch_description():
     ])
 
     return LaunchDescription(
-        [world_arg, gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])
+        [world_arg, frame_arg, gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])
