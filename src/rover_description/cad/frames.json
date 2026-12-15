@@ -1,0 +1,101 @@
+{
+ "axle_z": 130,
+ "wheel_y": 162.0,
+ "wheelbase": 340,
+ "head": [
+  -150,
+  0,
+  218
+ ],
+ "neck_pivot": [
+  300.0,
+  0.0,
+  209.0
+ ],
+ "upper_pivot": [
+  300.0,
+  0.0,
+  259.0
+ ],
+ "wrist_from_neck": [
+  90.0,
+  0.0,
+  -158.0
+ ],
+ "jaw_pins_from_wrist": [
+  [
+   25,
+   55,
+   -29.0
+  ],
+  [
+   25,
+   -55,
+   -29.0
+  ]
+ ],
+ "head_camera_from_head": [
+  76.39999999999999,
+  0,
+  140.6
+ ],
+ "lidar_from_base": [
+  100,
+  0,
+  165
+ ],
+ "jaw_camera_from_wrist": [
+  45,
+  0,
+  19
+ ],
+ "banana_in_jaws": [
+  195.0,
+  0.0,
+  -34.0
+ ],
+ "lift_deg": 35,
+ "open_deg": 30,
+ "params": {
+  "wheel_tip_r": 130,
+  "wheel_core_r": 106,
+  "lug_count": 10,
+  "lug_r": 22,
+  "wheel_wid": 80,
+  "wheelbase": 340,
+  "wheel_gap": 12,
+  "body_len": 460,
+  "body_wid": 220,
+  "body_hgt": 110,
+  "body_clear": 90,
+  "body_round": 30,
+  "plank_len": 560,
+  "plank_wid": 170,
+  "plank_thk": 18,
+  "plank_front": 300,
+  "head_r": 62,
+  "head_h": 190,
+  "head_x": -150,
+  "eye_r": 30,
+  "lidar_x": 100,
+  "lidar_scan_z": 295,
+  "lidar_r": 38,
+  "neck_dx": 90,
+  "bar_h": 30,
+  "par_off": 50,
+  "boss_r": 26,
+  "jaw_z": 22,
+  "lift_deg": 35,
+  "pin_dx": 25,
+  "pin_y": 55,
+  "jaw_len": 170,
+  "tip_y": 31,
+  "jaw_R": 120,
+  "jaw_t": 18,
+  "jaw_h": 40,
+  "open_deg": 30,
+  "banana_R": 160,
+  "banana_span": 60,
+  "banana_r": 17
+ }
+}
