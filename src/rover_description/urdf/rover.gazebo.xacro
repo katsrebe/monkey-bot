@@ -18,6 +18,40 @@
     <mu2>1.0</mu2>
   </gazebo>
 
+  <!-- Lidar: 360 beams all around, 10 times a second, 0.12 m to 12 m.
+       Gazebo needs the Sensors system in the world to run it (maze.sdf has it).
+       gz_frame_id: the URDF -> SDF conversion merges laser_frame into
+       base_link, so we tell Gazebo which frame name to stamp on each scan. -->
+  <gazebo reference="laser_frame">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>/scan</topic>
+      <gz_frame_id>laser_frame</gz_frame_id>
+      <update_rate>10</update_rate>
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.12</min>
+          <max>12.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.01</stddev>
+        </noise>
+      </lidar>
+    </sensor>
+  </gazebo>
+
   <gazebo>
     <!-- Diff drive: listens on /cmd_vel, publishes /odom and the odom -> base_link TF -->
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
