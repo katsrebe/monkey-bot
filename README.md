@@ -19,7 +19,7 @@
 
 A small robot monkey that lives in a Gazebo maze and wants one thing: the banana. 🍌
 
-Right now you drive it. Soon it finds the banana on its own.
+Drive it through the maze and get the banana.
 
 ```
                                                           .--.
@@ -41,14 +41,11 @@ Right now you drive it. Soon it finds the banana on its own.
                          `--........--'
 ```
 
-## Roadmap
+## Done so far
 
 - [x] Build the robot (URDF), see it in RViz
 - [x] Wheels, caster, collisions, inertia
 - [x] Drive it in Gazebo with WASD, banana maze
-- [ ] Lidar: see the walls
-- [ ] SLAM: map the maze
-- [ ] Nav2: drive to the banana alone
 
 ## Play
 
