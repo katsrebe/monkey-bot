@@ -1,6 +1,7 @@
 from launch import LaunchDescription
-from launch.actions import ExecuteProcess, IncludeLaunchDescription, TimerAction
-from launch.substitutions import Command, PathJoinSubstitution
+from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
+                            IncludeLaunchDescription, TimerAction)
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -15,11 +16,15 @@ def generate_launch_description():
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file]), value_type=str)
 
-    # 1. Gazebo with an empty world. -r = start running (not paused)
+    # Which world to load. Default: Gazebo's empty world.
+    # Other worlds: ros2 launch rover_description maze.launch.py
+    world_arg = DeclareLaunchArgument('world', default_value='empty.sdf')
+
+    # 1. Gazebo with the chosen world. -r = start running (not paused)
     gazebo = IncludeLaunchDescription(
         PathJoinSubstitution(
             [FindPackageShare('ros_gz_sim'), 'launch', 'gz_sim.launch.py']),
-        launch_arguments={'gz_args': '-r empty.sdf'}.items(),
+        launch_arguments={'gz_args': ['-r ', LaunchConfiguration('world')]}.items(),
     )
 
     # 2. Publishes /robot_description and the TF of every joint
@@ -56,17 +61,16 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 6. Gazebo camera follows the rover, 1.5 m behind and 1 m up.
-    #    Waits 5 s so Gazebo's window is open and the rover exists.
-    gz_req = ['gz', 'service', '--timeout', '2000', '--reptype', 'gz.msgs.Boolean']
+    # 6. Gazebo camera: rigid chase cam, 1 m behind and 0.5 m up, looking at
+    #    the rover. Waits 5 s so Gazebo's window is open and the rover exists.
+    #    (wasd_teleop.py switches camera modes with V)
     camera_follow = TimerAction(period=5.0, actions=[
-        ExecuteProcess(cmd=gz_req + ['-s', '/gui/follow/offset',
-                                     '--reqtype', 'gz.msgs.Vector3d',
-                                     '--req', 'x: -1.5, y: 0, z: 1.0']),
-        ExecuteProcess(cmd=gz_req + ['-s', '/gui/follow',
-                                     '--reqtype', 'gz.msgs.StringMsg',
-                                     '--req', 'data: "rover"']),
+        ExecuteProcess(cmd=[
+            'gz', 'topic', '-t', '/gui/track', '-m', 'gz.msgs.CameraTrack', '-p',
+            'track_mode: FOLLOW, follow_target: {name: "rover"}, '
+            'follow_offset: {x: -1.0, y: 0, z: 0.5}, '
+            'follow_pgain: 1.0, track_pgain: 1.0']),
     ])
 
     return LaunchDescription(
-        [gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])
+        [world_arg, gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])
