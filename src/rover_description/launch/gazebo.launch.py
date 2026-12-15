@@ -1,6 +1,5 @@
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
-                            IncludeLaunchDescription, TimerAction)
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -61,16 +60,5 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 6. Gazebo camera: rigid chase cam, 1 m behind and 0.5 m up, looking at
-    #    the rover. Waits 5 s so Gazebo's window is open and the rover exists.
-    #    (wasd_teleop.py switches camera modes with V)
-    camera_follow = TimerAction(period=5.0, actions=[
-        ExecuteProcess(cmd=[
-            'gz', 'topic', '-t', '/gui/track', '-m', 'gz.msgs.CameraTrack', '-p',
-            'track_mode: FOLLOW, follow_target: {name: "rover"}, '
-            'follow_offset: {x: -1.0, y: 0, z: 0.5}, '
-            'follow_pgain: 1.0, track_pgain: 1.0']),
-    ])
-
     return LaunchDescription(
-        [world_arg, gazebo, robot_state_publisher, spawn, bridge, rviz, camera_follow])
+        [world_arg, gazebo, robot_state_publisher, spawn, bridge, rviz])
