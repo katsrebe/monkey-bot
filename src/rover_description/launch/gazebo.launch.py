@@ -1,5 +1,5 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, TimerAction
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -35,13 +35,15 @@ def generate_launch_description():
         output='screen',
     )
 
-    # 3. Reads /robot_description and spawns the rover just above the ground
-    spawn = Node(
+    # 3. Reads /robot_description and spawns the rover just above the ground.
+    #    Delayed so the (slow) Gazebo GUI is fully loaded first; otherwise the
+    #    GUI can miss the new model and the rover is invisible in the window.
+    spawn = TimerAction(period=10.0, actions=[Node(
         package='ros_gz_sim',
         executable='create',
         arguments=['-topic', 'robot_description', '-name', 'rover', '-z', '0.12'],
         output='screen',
-    )
+    )])
 
     # 4. Connects Gazebo topics to ROS topics (see config/gz_bridge.yaml)
     bridge = Node(
