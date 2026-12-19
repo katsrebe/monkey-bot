@@ -23,6 +23,6 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 install(DIRECTORY urdf launch config worlds DESTINATION share/${PROJECT_NAME})
-install(PROGRAMS scripts/wasd_teleop.py scripts/wall_guard.py DESTINATION lib/${PROJECT_NAME})
+install(PROGRAMS scripts/wasd_teleop.py scripts/wall_guard.py scripts/maze_planner.py DESTINATION lib/${PROJECT_NAME})
 
 ament_package()
