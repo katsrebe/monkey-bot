@@ -34,7 +34,7 @@
     <sensor name="head_camera" type="camera">
       <topic>/head_camera/image</topic>
       <gz_frame_id>head_camera_optical_frame</gz_frame_id>
-      <update_rate>15</update_rate>
+      <update_rate>10</update_rate>
       <always_on>true</always_on>
       <visualize>true</visualize>
       <camera>
@@ -50,7 +50,7 @@
     <sensor name="jaw_camera" type="camera">
       <topic>/jaw_camera/image</topic>
       <gz_frame_id>jaw_camera_optical_frame</gz_frame_id>
-      <update_rate>15</update_rate>
+      <update_rate>10</update_rate>
       <always_on>true</always_on>
       <visualize>true</visualize>
       <camera>
